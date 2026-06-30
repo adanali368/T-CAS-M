@@ -3,167 +3,208 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TİCASİM - Dijital Ticaret Simülasyonu</title>
+    <title>TİCASİM - Borsa ve Pazar</title>
     <style>
         body {
             margin: 0;
             padding: 0;
-            background: linear-gradient(135deg, #1e1e2f, #0f0f1a);
+            background: linear-gradient(135deg, #13131f, #0a0a12);
             color: #fff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             min-height: 100vh;
+            padding-top: 20px;
         }
         .game-container {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
             border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            text-align: center;
-            max-width: 500px;
-            width: 90%;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+            max-width: 600px;
+            width: 95%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
         h1 {
             color: #ff4757;
-            font-size: 2.8rem;
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            text-shadow: 0 0 15px rgba(255, 71, 87, 0.6);
+            text-align: center;
+            font-size: 2.2rem;
+            margin: 0 0 5px 0;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.4);
         }
         .subtitle {
+            text-align: center;
             color: #a4b0be;
-            margin-bottom: 30px;
-            font-style: italic;
-            font-size: 1.1rem;
-            letter-spacing: 1px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
         }
         .stats {
             display: flex;
-            justify-content: space-around;
-            margin-bottom: 25px;
-            background: rgba(0,0,0,0.3);
-            padding: 15px;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.4);
+            padding: 15px 20px;
             border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 20px;
+            border-left: 4px solid #2ed573;
         }
-        .stat-box {
-            font-size: 1.1rem;
-        }
+        .stat-box { font-size: 1rem; color: #ced6e0; }
         .stat-box span {
             display: block;
+            font-size: 1.4rem;
             font-weight: bold;
-            color: #2ed573;
-            font-size: 1.5rem;
+            color: #fff;
             margin-top: 5px;
         }
-        .action-btn {
-            background: linear-gradient(45deg, #ff4757, #ff6b81);
+        .market-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .market-table th, .market-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .market-table th { color: #ffa502; font-size: 0.9rem; }
+        .market-table td { font-size: 1.1rem; }
+        .price-up { color: #2ed573; }
+        .price-down { color: #ff4757; }
+        
+        .btn-group button {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-right: 5px;
+        }
+        .btn-buy { background: #2ed573; color: #000; }
+        .btn-buy:hover { background: #26b963; }
+        .btn-sell { background: #ff4757; color: #fff; }
+        .btn-sell:hover { background: #e84150; }
+        .btn-buy:disabled, .btn-sell:disabled { background: #57606f; cursor: not-allowed; color: #a4b0be; }
+
+        .next-turn-btn {
+            background: linear-gradient(45deg, #1e90ff, #3742fa);
             color: white;
             border: none;
-            padding: 15px 30px;
+            padding: 15px;
+            width: 100%;
             font-size: 1.2rem;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
-            width: 100%;
+            box-shadow: 0 5px 15px rgba(30, 144, 255, 0.3);
             text-transform: uppercase;
-            letter-spacing: 1px;
         }
-        .action-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.6);
-        }
-        .log-box {
-            margin-top: 25px;
-            background: rgba(0,0,0,0.5);
-            padding: 15px;
-            border-radius: 8px;
-            height: 120px;
-            overflow-y: auto;
-            text-align: left;
-            font-size: 0.9rem;
-            border-left: 4px solid #ffa502;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-        }
-        .log-entry {
-            margin-bottom: 8px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            padding-bottom: 5px;
-        }
+        .next-turn-btn:hover { transform: translateY(-2px); }
     </style>
 </head>
 <body>
 
 <div class="game-container">
     <h1>TİCASİM</h1>
-    <div class="subtitle">Büyük Risk, Büyük Kazanç</div>
+    <div class="subtitle">Borsa ve Varlık Yönetimi</div>
 
     <div class="stats">
-        <div class="stat-box">Sermaye<span id="capital">100.000 ₺</span></div>
-        <div class="stat-box">Şirket Değeri<span id="value" style="color: #1e90ff;">50.000 ₺</span></div>
+        <div class="stat-box">Nakit Kasa<span id="cash">50.000 ₺</span></div>
+        <div class="stat-box" style="text-align: right;">Gün<span id="day" style="color:#1e90ff;">1</span></div>
     </div>
 
-    <button class="action-btn" onclick="takeRisk()">YATIRIM YAP / RİSK AL</button>
+    <table class="market-table">
+        <thead>
+            <tr>
+                <th>Varlık</th>
+                <th>Birim Fiyat</th>
+                <th>Sahip Olduğun</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody id="marketBody">
+            </tbody>
+    </table>
 
-    <div class="log-box" id="logBox">
-        <div class="log-entry" style="color: #ffa502;">[Sistem]: TİCASİM'e hoş geldin. Zirveye giden yolda ilk yatırımını yapmaya hazır mısın?</div>
-    </div>
+    <button class="next-turn-btn" onclick="nextTurn()">Sonraki Gün (Piyasayı Güncelle)</button>
 </div>
 
 <script>
-    let capital = 100000;
-    let companyValue = 50000;
-    const logBox = document.getElementById('logBox');
+    let cash = 50000;
+    let day = 1;
 
-    function formatMoney(amount) {
-        return amount.toLocaleString('tr-TR') + ' ₺';
+    // Varlıkların listesi
+    const assets = [
+        { id: 'tech', name: 'Teknoloji Hissesi', price: 1500, owned: 0, volatility: 0.3 },
+        { id: 'gold', name: 'Altın (Gram)', price: 2000, owned: 0, volatility: 0.1 },
+        { id: 'crypto', name: 'Kripto Para', price: 500, owned: 0, volatility: 0.6 }
+    ];
+
+    function formatMoney(amount) { return amount.toLocaleString('tr-TR') + ' ₺'; }
+
+    function updateUI() {
+        document.getElementById('cash').innerText = formatMoney(cash);
+        document.getElementById('day').innerText = day;
+        
+        const tbody = document.getElementById('marketBody');
+        tbody.innerHTML = '';
+
+        assets.forEach((asset, index) => {
+            const canBuy = cash >= asset.price;
+            const canSell = asset.owned > 0;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${asset.name}</td>
+                    <td id="price-${index}">${formatMoney(asset.price)}</td>
+                    <td>${asset.owned} Adet</td>
+                    <td class="btn-group">
+                        <button class="btn-buy" ${!canBuy ? 'disabled' : ''} onclick="buyAsset(${index})">Al</button>
+                        <button class="btn-sell" ${!canSell ? 'disabled' : ''} onclick="sellAsset(${index})">Sat</button>
+                    </td>
+                </tr>
+            `;
+        });
     }
 
-    function addLog(message, color = '#fff') {
-        const entry = document.createElement('div');
-        entry.className = 'log-entry';
-        entry.style.color = color;
-        entry.innerText = `[İşlem]: ${message}`;
-        logBox.insertBefore(entry, logBox.firstChild);
-    }
-
-    function takeRisk() {
-        const isSuccess = Math.random() > 0.45; 
-        const changePercentage = Math.floor(Math.random() * 40) + 10; 
-
-        if (isSuccess) {
-            const gain = Math.floor(companyValue * (changePercentage / 100));
-            capital += gain;
-            companyValue += Math.floor(gain * 0.5);
-            addLog(`VIP müşterilerle dev bir anlaşma imzalandı! Karlılık tavan yaptı. +${formatMoney(gain)} kazandın.`, '#2ed573');
-        } else {
-            const loss = Math.floor(companyValue * (changePercentage / 100));
-            capital -= loss;
-            companyValue -= Math.floor(loss * 0.3);
-            addLog(`Global piyasalarda dalgalanma! Hisse değerlerin düştü. -${formatMoney(loss)} kaybettin.`, '#ff4757');
+    function buyAsset(index) {
+        const asset = assets[index];
+        if (cash >= asset.price) {
+            cash -= asset.price;
+            asset.owned += 1;
+            updateUI();
         }
+    }
 
-        document.getElementById('capital').innerText = formatMoney(capital);
-        document.getElementById('value').innerText = formatMoney(companyValue);
-
-        if (capital <= 0) {
-            capital = 0;
-            document.getElementById('capital').innerText = formatMoney(capital);
-            addLog('KAYBETTİN! Şirket likidite krizine girdi ve iflas etti.', '#ff4757');
-            const btn = document.querySelector('.action-btn');
-            btn.disabled = true;
-            btn.style.background = '#57606f';
-            btn.style.boxShadow = 'none';
-            btn.innerText = 'İFLAS EDİLDİ';
+    function sellAsset(index) {
+        const asset = assets[index];
+        if (asset.owned > 0) {
+            cash += asset.price;
+            asset.owned -= 1;
+            updateUI();
         }
     }
+
+    function nextTurn() {
+        day += 1;
+        assets.forEach((asset, index) => {
+            // Fiyat dalgalanması (volatiliteye göre % değişim)
+            const changePercent = (Math.random() * (asset.volatility * 2)) - asset.volatility; 
+            let newPrice = Math.floor(asset.price * (1 + changePercent));
+            
+            // Fiyat 10 ₺ altına düşmesin
+            if (newPrice < 10) newPrice = 10;
+            
+            asset.price = newPrice;
+        });
+        updateUI();
+    }
+
+    // İlk yüklemede ekranı çiz
+    updateUI();
 </script>
 
 </body>
