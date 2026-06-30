@@ -1,211 +1,538 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TİCASİM - Borsa ve Pazar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TİCASİM Premium</title>
     <style>
-        body {
+        /* === RESET & TEMEL AYARLAR === */
+        :root {
+            --bg-color: #0b0f19;
+            --surface-color: rgba(30, 41, 59, 0.7);
+            --primary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            background: linear-gradient(135deg, #13131f, #0a0a12);
-            color: #fff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none; /* Mobilde metin seçimini engelle */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-color), #111827);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            min-height: 100vh;
-            padding-top: 20px;
+            overflow: hidden; /* Sadece içerik kayacak */
         }
-        .game-container {
-            background: rgba(255, 255, 255, 0.03);
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
-            max-width: 600px;
-            width: 95%;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        h1 {
-            color: #ff4757;
-            text-align: center;
-            font-size: 2.2rem;
-            margin: 0 0 5px 0;
-            letter-spacing: 2px;
-            text-shadow: 0 0 10px rgba(255, 71, 87, 0.4);
-        }
-        .subtitle {
-            text-align: center;
-            color: #a4b0be;
-            margin-bottom: 20px;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-        }
-        .stats {
+
+        /* === ÜST BİLGİ ALANI (HEADER) === */
+        header {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 10;
             display: flex;
             justify-content: space-between;
-            background: rgba(0,0,0,0.4);
-            padding: 15px 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            border-left: 4px solid #2ed573;
+            align-items: center;
         }
-        .stat-box { font-size: 1rem; color: #ced6e0; }
-        .stat-box span {
-            display: block;
-            font-size: 1.4rem;
+
+        .brand-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .day-counter {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 20px;
             font-weight: bold;
-            color: #fff;
+            font-size: 0.9rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .balance-container {
+            padding: 15px 20px;
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0) 0%, rgba(15, 23, 42, 0.5) 100%);
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .balance-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
             margin-top: 5px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
-        .market-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
+
+        /* === ANA İÇERİK ALANI === */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 100px; /* Alt menü için boşluk */
         }
-        .market-table th, .market-table td {
-            padding: 12px;
-            text-align: left;
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === KARTLAR & LİSTELER === */
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .asset-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
             border-bottom: 1px solid rgba(255,255,255,0.05);
         }
-        .market-table th { color: #ffa502; font-size: 0.9rem; }
-        .market-table td { font-size: 1.1rem; }
-        .price-up { color: #2ed573; }
-        .price-down { color: #ff4757; }
-        
-        .btn-group button {
-            border: none;
-            padding: 8px 12px;
-            border-radius: 5px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-            margin-right: 5px;
-        }
-        .btn-buy { background: #2ed573; color: #000; }
-        .btn-buy:hover { background: #26b963; }
-        .btn-sell { background: #ff4757; color: #fff; }
-        .btn-sell:hover { background: #e84150; }
-        .btn-buy:disabled, .btn-sell:disabled { background: #57606f; cursor: not-allowed; color: #a4b0be; }
+        .asset-item:last-child { border-bottom: none; }
 
-        .next-turn-btn {
-            background: linear-gradient(45deg, #1e90ff, #3742fa);
-            color: white;
-            border: none;
-            padding: 15px;
-            width: 100%;
-            font-size: 1.2rem;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            box-shadow: 0 5px 15px rgba(30, 144, 255, 0.3);
-            text-transform: uppercase;
+        .asset-info h4 { margin: 0; font-size: 1rem; color: #fff; }
+        .asset-info p { margin: 4px 0 0 0; font-size: 0.8rem; color: var(--text-muted); }
+        
+        .asset-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
         }
-        .next-turn-btn:hover { transform: translateY(-2px); }
+        .asset-price { font-weight: bold; font-size: 1.1rem; }
+        .price-up { color: var(--success); }
+        .price-down { color: var(--danger); }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        button:active { transform: scale(0.95); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-buy { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .btn-sell { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+        .btn-primary { background: var(--primary); color: #fff; padding: 15px; width: 100%; font-size: 1.1rem; border-radius: 12px; margin-top: 10px;}
+        .btn-danger { background: var(--danger); color: #fff; padding: 15px; width: 100%; font-size: 1.1rem; border-radius: 12px; margin-top: 10px;}
+
+        /* === BİLDİRİMLER (TOAST) === */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 90%;
+            max-width: 400px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            animation: slideDown 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.danger { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* === ALT MENÜ (BOTTOM NAV) === */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            padding-bottom: env(safe-area-inset-bottom, 10px); /* iOS desteği */
+            z-index: 10;
+        }
+
+        .nav-item {
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 0.75rem;
+            padding: 8px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 1.4rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Sabit Günü Bitir Butonu */
+        .end-day-wrapper {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            z-index: 9;
+        }
     </style>
 </head>
 <body>
 
-<div class="game-container">
-    <h1>TİCASİM</h1>
-    <div class="subtitle">Borsa ve Varlık Yönetimi</div>
+    <!-- Bildirim Alanı -->
+    <div class="toast-container" id="toastContainer"></div>
 
-    <div class="stats">
-        <div class="stat-box">Nakit Kasa<span id="cash">50.000 ₺</span></div>
-        <div class="stat-box" style="text-align: right;">Gün<span id="day" style="color:#1e90ff;">1</span></div>
+    <header>
+        <div class="brand-title">TİCASİM</div>
+        <div class="day-counter">Gün <span id="ui-day">1</span></div>
+    </header>
+
+    <div class="balance-container">
+        <div class="balance-label">Toplam Varlık Değeri</div>
+        <div class="balance-amount" id="ui-networth">0 ₺</div>
+        <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Nakit: <span id="ui-cash" style="color:#fff; font-weight:bold;">0 ₺</span></div>
     </div>
 
-    <table class="market-table">
-        <thead>
-            <tr>
-                <th>Varlık</th>
-                <th>Birim Fiyat</th>
-                <th>Sahip Olduğun</th>
-                <th>İşlem</th>
-            </tr>
-        </thead>
-        <tbody id="marketBody">
-            </tbody>
-    </table>
+    <main>
+        <!-- PORTFÖY SEKMESİ -->
+        <div id="tab-portfolio" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Özet Durum</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Banka Borcu</div>
+                        <div style="font-size: 1.2rem; font-weight: bold; color: var(--danger);" id="ui-debt">0 ₺</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Günlük Gider/Gelir</div>
+                        <div style="font-size: 1.2rem; font-weight: bold; color: var(--warning);" id="ui-daily-flow">0 ₺</div>
+                    </div>
+                </div>
+            </div>
 
-    <button class="next-turn-btn" onclick="nextTurn()">Sonraki Gün (Piyasayı Güncelle)</button>
-</div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Sahip Oldukların</span>
+                </div>
+                <div id="inventory-list">
+                    <!-- Dinamik Liste -->
+                </div>
+            </div>
+        </div>
 
-<script>
-    let cash = 50000;
-    let day = 1;
+        <!-- PAZAR SEKMESİ -->
+        <div id="tab-market" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Küresel Piyasalar</span>
+                    <span style="font-size:0.8rem; color:var(--text-muted);">Canlı Veri</span>
+                </div>
+                <div id="market-list">
+                    <!-- Dinamik Liste -->
+                </div>
+            </div>
+        </div>
 
-    // Varlıkların listesi
-    const assets = [
-        { id: 'tech', name: 'Teknoloji Hissesi', price: 1500, owned: 0, volatility: 0.3 },
-        { id: 'gold', name: 'Altın (Gram)', price: 2000, owned: 0, volatility: 0.1 },
-        { id: 'crypto', name: 'Kripto Para', price: 500, owned: 0, volatility: 0.6 }
-    ];
+        <!-- BANKA SEKMESİ -->
+        <div id="tab-bank" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Merkez Bankası</span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Günlük faiz oranı: %2. Borcunuz her gün başı otomatik artar.</p>
+                
+                <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-bottom: 15px; text-align:center;">
+                    <div style="font-size: 0.9rem; color: var(--text-muted);">Mevcut Borç</div>
+                    <div style="font-size: 1.8rem; font-weight: bold; color: var(--danger);" id="ui-bank-debt">0 ₺</div>
+                </div>
 
-    function formatMoney(amount) { return amount.toLocaleString('tr-TR') + ' ₺'; }
+                <button class="btn-primary" onclick="gameEngine.takeLoan()">50.000 ₺ Kredi Çek</button>
+                <button class="btn-danger" id="btn-pay-loan" onclick="gameEngine.payLoan()">Borcun Tamamını Kapat</button>
+            </div>
+        </div>
+    </main>
 
-    function updateUI() {
-        document.getElementById('cash').innerText = formatMoney(cash);
-        document.getElementById('day').innerText = day;
-        
-        const tbody = document.getElementById('marketBody');
-        tbody.innerHTML = '';
+    <div class="end-day-wrapper">
+        <button class="btn-primary" style="background: linear-gradient(to right, #8b5cf6, #3b82f6); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);" onclick="gameEngine.nextDay()">GÜNÜ BİTİR</button>
+    </div>
 
-        assets.forEach((asset, index) => {
-            const canBuy = cash >= asset.price;
-            const canSell = asset.owned > 0;
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="ui.switchTab('portfolio', this)">
+            <span class="nav-icon">💼</span>
+            Portföy
+        </div>
+        <div class="nav-item" onclick="ui.switchTab('market', this)">
+            <span class="nav-icon">📈</span>
+            Pazar
+        </div>
+        <div class="nav-item" onclick="ui.switchTab('bank', this)">
+            <span class="nav-icon">🏦</span>
+            Banka
+        </div>
+    </nav>
 
-            tbody.innerHTML += `
-                <tr>
-                    <td>${asset.name}</td>
-                    <td id="price-${index}">${formatMoney(asset.price)}</td>
-                    <td>${asset.owned} Adet</td>
-                    <td class="btn-group">
-                        <button class="btn-buy" ${!canBuy ? 'disabled' : ''} onclick="buyAsset(${index})">Al</button>
-                        <button class="btn-sell" ${!canSell ? 'disabled' : ''} onclick="sellAsset(${index})">Sat</button>
-                    </td>
-                </tr>
-            `;
-        });
-    }
+    <script>
+        // === YARDIMCI FONKSİYONLAR ===
+        const formatMoney = (amount) => {
+            return Math.floor(amount).toLocaleString('tr-TR') + ' ₺';
+        };
 
-    function buyAsset(index) {
-        const asset = assets[index];
-        if (cash >= asset.price) {
-            cash -= asset.price;
-            asset.owned += 1;
-            updateUI();
-        }
-    }
-
-    function sellAsset(index) {
-        const asset = assets[index];
-        if (asset.owned > 0) {
-            cash += asset.price;
-            asset.owned -= 1;
-            updateUI();
-        }
-    }
-
-    function nextTurn() {
-        day += 1;
-        assets.forEach((asset, index) => {
-            // Fiyat dalgalanması (volatiliteye göre % değişim)
-            const changePercent = (Math.random() * (asset.volatility * 2)) - asset.volatility; 
-            let newPrice = Math.floor(asset.price * (1 + changePercent));
+        // === OYUN VERİSİ VE MOTORU ===
+        const state = {
+            day: 1,
+            cash: 100000,
+            debt: 0,
+            interestRate: 0.02, // Günlük %2 faiz
             
-            // Fiyat 10 ₺ altına düşmesin
-            if (newPrice < 10) newPrice = 10;
+            assets: [
+                { id: 'tech', name: 'Teca Yazılım A.Ş.', type: 'Hisse', price: 2500, previousPrice: 2500, owned: 0, volatility: 0.15, dividend: 0 },
+                { id: 'gold', name: 'Külçe Altın', type: 'Emtia', price: 1800, previousPrice: 1800, owned: 0, volatility: 0.05, dividend: 0 },
+                { id: 'crypto', name: 'T-Coin', type: 'Kripto', price: 400, previousPrice: 400, owned: 0, volatility: 0.35, dividend: 0 },
+                { id: 'realestate', name: 'Ticari Ofis', type: 'Gayrimenkul', price: 50000, previousPrice: 50000, owned: 0, volatility: 0.02, dividend: 1500 } // Her ofis günlük 1500 kira getirir
+            ]
+        };
+
+        const gameEngine = {
+            getNetWorth: () => {
+                let assetsValue = state.assets.reduce((total, asset) => total + (asset.price * asset.owned), 0);
+                return state.cash + assetsValue - state.debt;
+            },
+
+            getDailyCashFlow: () => {
+                let income = state.assets.reduce((total, asset) => total + (asset.dividend * asset.owned), 0);
+                let expense = state.debt * state.interestRate;
+                return income - expense;
+            },
+
+            buyAsset: (id) => {
+                const asset = state.assets.find(a => a.id === id);
+                if (state.cash >= asset.price) {
+                    state.cash -= asset.price;
+                    asset.owned += 1;
+                    ui.update();
+                    ui.showToast(`${asset.name} satın alındı.`, 'success');
+                } else {
+                    ui.showToast('Yetersiz bakiye!', 'danger');
+                }
+            },
+
+            sellAsset: (id) => {
+                const asset = state.assets.find(a => a.id === id);
+                if (asset.owned > 0) {
+                    state.cash += asset.price;
+                    asset.owned -= 1;
+                    ui.update();
+                    ui.showToast(`${asset.name} satıldı.`, 'warning');
+                }
+            },
+
+            takeLoan: () => {
+                state.cash += 50000;
+                state.debt += 50000;
+                ui.update();
+                ui.showToast('50.000 ₺ kredi hesaba geçti.', 'warning');
+            },
+
+            payLoan: () => {
+                if (state.debt === 0) {
+                    ui.showToast('Borcunuz bulunmamaktadır.', 'primary');
+                    return;
+                }
+                if (state.cash >= state.debt) {
+                    state.cash -= state.debt;
+                    state.debt = 0;
+                    ui.update();
+                    ui.showToast('Tüm borç kapatıldı!', 'success');
+                } else {
+                    // Parası kadarını öde
+                    state.debt -= state.cash;
+                    state.cash = 0;
+                    ui.update();
+                    ui.showToast('Mevcut nakit ile borcun bir kısmı ödendi.', 'warning');
+                }
+            },
+
+            processRandomEvent: () => {
+                // %20 ihtimalle rastgele bir küresel olay
+                if (Math.random() < 0.2) {
+                    const events = [
+                        { msg: 'Merkez bankası faiz indirdi! Piyasalar coştu.', type: 'success', effect: () => state.assets.forEach(a => a.price *= 1.2) },
+                        { msg: 'Global ekonomik kriz söylentisi! Fiyatlar çakıldı.', type: 'danger', effect: () => state.assets.forEach(a => a.price *= 0.7) },
+                        { msg: 'Kripto borsası hacklendi! T-Coin sert düştü.', type: 'danger', effect: () => { let c = state.assets.find(a=>a.id==='crypto'); c.price *= 0.4; } },
+                        { msg: 'Teknoloji şirketlerine teşvik paketi açıklandı!', type: 'success', effect: () => { let t = state.assets.find(a=>a.id==='tech'); t.price *= 1.5; } }
+                    ];
+                    const randomEvent = events[Math.floor(Math.random() * events.length)];
+                    randomEvent.effect();
+                    ui.showToast(randomEvent.msg, randomEvent.type);
+                }
+            },
+
+            nextDay: () => {
+                state.day += 1;
+
+                // 1. Faiz ödemesi
+                if (state.debt > 0) {
+                    state.debt += state.debt * state.interestRate;
+                }
+
+                // 2. Kira (Temettü) gelirleri
+                let dailyIncome = state.assets.reduce((total, asset) => total + (asset.dividend * asset.owned), 0);
+                if (dailyIncome > 0) {
+                    state.cash += dailyIncome;
+                    ui.showToast(`Gayrimenkullerden ${formatMoney(dailyIncome)} kira geliri yattı.`, 'success');
+                }
+
+                // 3. Fiyat dalgalanmaları
+                state.assets.forEach(asset => {
+                    asset.previousPrice = asset.price;
+                    // Normal dağılıma yakın bir rastgelelik (-volatility ile +volatility arası değişim)
+                    const changePercent = (Math.random() * (asset.volatility * 2)) - asset.volatility;
+                    asset.price = Math.floor(asset.price * (1 + changePercent));
+                    
+                    // Fiyatlar dibi görmesin
+                    if(asset.price < 10) asset.price = 10;
+                });
+
+                // 4. Rastgele Olaylar
+                this.processRandomEvent();
+
+                // 5. İflas Kontrolü
+                if (this.getNetWorth() <= 0) {
+                    ui.showToast('SİSTEM: Şirketiniz iflas etti! Yönetim bankaya geçti.', 'danger');
+                    state.cash = 0;
+                    state.assets.forEach(a => a.owned = 0);
+                }
+
+                ui.update();
+            }
+        };
+
+        // === KULLANICI ARAYÜZÜ (UI) YÖNETİMİ ===
+        const ui = {
+            switchTab: (tabId, element) => {
+                // Menü aktif durumunu ayarla
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                element.classList.add('active');
+
+                // İçeriği göster
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                document.getElementById('tab-' + tabId).classList.add('active');
+            },
+
+            showToast: (message, type = 'primary') => {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = message;
+                
+                container.appendChild(toast);
+
+                // 3 saniye sonra kaybolma animasyonu
+                setTimeout(() => {
+                    toast.style.animation = 'fadeOut 0.3s forwards';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            },
+
             
-            asset.price = newPrice;
-        });
-        updateUI();
-    }
-
-    // İlk yüklemede ekranı çiz
-    updateUI();
-</script>
-
-</body>
-</html>
